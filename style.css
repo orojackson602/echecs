@@ -11,8 +11,37 @@
   --dernier: rgba(77, 208, 225, 0.45);
   --selection: rgba(179, 136, 255, 0.75);
   --echec: radial-gradient(circle, #ff4d6d 0%, rgba(255, 77, 109, 0.6) 40%, transparent 75%);
-  --taille: min(88vmin, 640px);
+  --lueur: rgba(179, 136, 255, 0.12);
+  --taille: min(84vmin, 640px);
 }
+
+/* ---------- Thèmes ---------- */
+[data-theme="bois"] {
+  --fond: #1b140e; --panneau: #241a12; --bord: #3d2c1d; --texte: #f3e9dc; --doux: #bba58c;
+  --accent: #e0a96d; --accent2: #f4d58d; --case-claire: #f0d9b5; --case-foncee: #b58863;
+  --dernier: rgba(205, 210, 106, 0.55); --selection: rgba(130, 151, 105, 0.8); --lueur: rgba(224, 169, 109, 0.12);
+}
+[data-theme="tournoi"] {
+  --fond: #0f1712; --panneau: #16221a; --bord: #29402f; --texte: #e8f1e9; --doux: #9db5a3;
+  --accent: #7fc97f; --accent2: #c8e6a0; --case-claire: #eeeed2; --case-foncee: #769656;
+  --dernier: rgba(246, 246, 105, 0.55); --selection: rgba(186, 202, 68, 0.85); --lueur: rgba(127, 201, 127, 0.12);
+}
+[data-theme="glace"] {
+  --fond: #0b1320; --panneau: #111c2e; --bord: #23344f; --texte: #e6f0fb; --doux: #93a9c4;
+  --accent: #64b5f6; --accent2: #b3e5fc; --case-claire: #dee9f5; --case-foncee: #7896b8;
+  --dernier: rgba(129, 212, 250, 0.5); --selection: rgba(100, 181, 246, 0.8); --lueur: rgba(100, 181, 246, 0.14);
+}
+[data-theme="rubis"] {
+  --fond: #0d0a0b; --panneau: #181113; --bord: #3a1f25; --texte: #f5e6e8; --doux: #b8979c;
+  --accent: #ff4d6d; --accent2: #ffb3c1; --case-claire: #e8dcdc; --case-foncee: #8f2d3d;
+  --dernier: rgba(255, 179, 193, 0.5); --selection: rgba(255, 77, 109, 0.7); --lueur: rgba(255, 77, 109, 0.14);
+}
+[data-theme="sable"] {
+  --fond: #17130c; --panneau: #211b11; --bord: #40341f; --texte: #f7efdf; --doux: #c2b08c;
+  --accent: #e9b949; --accent2: #f6dc8f; --case-claire: #f3e3c3; --case-foncee: #c49a5a;
+  --dernier: rgba(120, 190, 200, 0.5); --selection: rgba(233, 185, 73, 0.75); --lueur: rgba(233, 185, 73, 0.12);
+}
+
 
 * { box-sizing: border-box; }
 
@@ -22,9 +51,10 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--texte);
   background:
-    radial-gradient(ellipse at 20% 0%, rgba(179, 136, 255, 0.18), transparent 55%),
-    radial-gradient(ellipse at 90% 100%, rgba(77, 208, 225, 0.12), transparent 50%),
+    radial-gradient(ellipse at 20% 0%, var(--lueur), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, var(--lueur), transparent 50%),
     var(--fond);
+  transition: background-color 0.4s;
   display: grid;
   place-items: center;
 }
@@ -40,7 +70,8 @@ body {
 
 /* ---------- Plateau ---------- */
 
-.zone-plateau { width: var(--taille); }
+.zone-plateau { width: calc(var(--taille) + 26px); }
+.avec-barre { display: flex; gap: 10px; }
 
 .joueur {
   display: flex;
@@ -66,7 +97,7 @@ body {
   grid-template-rows: repeat(8, 1fr);
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 0 0 2px var(--bord), 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 80px rgba(179, 136, 255, 0.12);
+  box-shadow: 0 0 0 2px var(--bord), 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 80px var(--lueur);
   user-select: none;
   touch-action: none;
 }
@@ -147,13 +178,14 @@ body {
 .panneau {
   width: 300px;
   max-width: 100%;
-  background: rgba(23, 20, 31, 0.85);
+  background: color-mix(in srgb, var(--panneau) 88%, transparent);
   border: 1px solid var(--bord);
   border-radius: 16px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   max-height: calc(var(--taille) + 84px);
+  overflow-y: auto;
 }
 
 h1 {
@@ -176,16 +208,16 @@ h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; color: v
 button {
   font: inherit;
   color: var(--texte);
-  background: #241f30;
+  background: color-mix(in srgb, var(--panneau) 70%, var(--bord));
   border: 1px solid var(--bord);
   border-radius: 10px;
   padding: 9px 12px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-button:hover { background: #2e2740; border-color: var(--accent); }
+button:hover { border-color: var(--accent); }
 button:disabled { opacity: 0.4; cursor: default; }
-button.principal { background: linear-gradient(90deg, #7c4dff, #00acc1); border: none; font-weight: 600; }
+button.principal { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #120e18; border: none; font-weight: 700; }
 button.principal:hover { filter: brightness(1.1); }
 
 .coups {
@@ -222,8 +254,115 @@ input[type="radio"] { accent-color: var(--accent); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
 @media (max-width: 760px) {
-  :root { --taille: min(94vw, 560px); }
+  :root { --taille: min(calc(94vw - 26px), 560px); }
   .appli { padding: 10px; gap: 14px; }
-  .panneau { width: var(--taille); max-height: none; }
+  .panneau { width: calc(var(--taille) + 26px); max-height: none; }
   .coups { max-height: 160px; }
+}
+
+/* ---------- Pendule ---------- */
+.joueur .prises { flex: 1; text-align: right; }
+.pendule {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.15rem;
+  padding: 3px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panneau) 70%, var(--bord));
+  border: 1px solid var(--bord);
+  color: var(--doux);
+  min-width: 4.6em;
+  text-align: center;
+}
+.pendule[hidden] { display: none; }
+.pendule.active { color: var(--fond); background: var(--accent2); border-color: var(--accent2); }
+.pendule.urgent { background: #ff4d6d; border-color: #ff4d6d; color: #fff; animation: clignote 1s steps(2) infinite; }
+@keyframes clignote { 50% { opacity: 0.6; } }
+
+/* ---------- Barre d'avantage ---------- */
+.barre {
+  position: relative;
+  width: 16px;
+  height: var(--taille);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1c1822;
+  box-shadow: 0 0 0 1px var(--bord);
+  flex: none;
+}
+.barre[hidden] { display: block; visibility: hidden; }
+.barre-blancs {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 50%;
+  background: #f4f1ea;
+  transition: height 0.6s cubic-bezier(.2, .8, .2, 1);
+}
+.barre.retournee .barre-blancs { bottom: auto; top: 0; }
+.barre-texte {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) rotate(-90deg);
+  top: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  color: #888;
+  white-space: nowrap;
+  mix-blend-mode: difference;
+}
+
+/* ---------- Indice ---------- */
+.case.indice::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 4px var(--accent2), 0 0 18px var(--accent2);
+  z-index: 4;
+  pointer-events: none;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.45; } }
+.conseil { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, transparent); font-size: 0.92rem; }
+.conseil[hidden] { display: none; }
+.boutons .large { grid-column: 1 / -1; }
+
+/* ---------- Animations ---------- */
+.piece.anim { transition: transform 0.22s cubic-bezier(.2, .8, .2, 1); z-index: 10; }
+.case.echec .piece { animation: secoue 0.4s; }
+@keyframes secoue { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+.confettis { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 100; }
+.confettis i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: tombe linear forwards;
+}
+@keyframes tombe {
+  to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); }
+}
+
+/* ---------- Réglages ---------- */
+.reglages { display: grid; gap: 8px; }
+.ligne-reglage { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--doux); }
+select {
+  font: inherit;
+  color: var(--texte);
+  background: color-mix(in srgb, var(--panneau) 70%, var(--bord));
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+select.plein { width: 100%; }
+.interrupteur input { appearance: none; width: 38px; height: 22px; border-radius: 11px; background: var(--bord); position: relative; cursor: pointer; transition: background 0.2s; }
+.interrupteur input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--texte); transition: transform 0.2s; }
+.interrupteur input:checked { background: var(--accent); }
+.interrupteur input:checked::after { transform: translateX(16px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece.anim, .barre-blancs { transition: none; }
+  .case.indice::before, .pendule.urgent { animation: none; }
 }

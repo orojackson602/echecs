@@ -25,8 +25,9 @@ async function glisser(de, vers) {
   await attendre(60);
 }
 async function charger(sauvegarde) {
-  localStorage.clear();
-  if (sauvegarde) localStorage.setItem('echecs-partie-v1', JSON.stringify(sauvegarde));
+  f.src = 'about:blank'; await new Promise((ok) => (f.onload = ok));
+  localStorage.removeItem('echecs-partie-v2');
+  if (sauvegarde) localStorage.setItem('echecs-partie-v2', JSON.stringify(sauvegarde));
   f.src = '../index.html?' + Math.random();
   await new Promise((ok) => (f.onload = ok));
   await attendre(200);
@@ -89,6 +90,34 @@ const mv = (a, b, promo = null) => ({ de: idx(a), vers: idx(b), promo });
     // Sauvegarde
     f.contentWindow.location.reload(); await new Promise((ok) => (f.onload = ok)); await attendre(200);
     note('Partie retrouvée après rechargement', coups().length === 9);
+
+    // ---------- Nouveautés ----------
+    await charger();
+    const sel = D().getElementById('choix-theme'); sel.value = 'bois'; sel.dispatchEvent(new Event('change'));
+    note('Thème « Bois classique » appliqué', D().documentElement.dataset.theme === 'bois');
+    await attendre(1500);
+    note("Barre d'avantage remplie", D().getElementById('barre-blancs').style.height !== '', D().getElementById('barre-texte').textContent);
+    D().getElementById('btn-indice').click();
+    for (let k = 0; k < 50 && D().querySelectorAll('.case.indice').length < 2; k++) await attendre(100);
+    note('Indice : 2 cases en surbrillance', D().querySelectorAll('.case.indice').length === 2, D().getElementById('conseil').textContent);
+    await clic('d2'); await clic('d4');
+    note('Animation de la pièce jouée', !!caseEl('d4').querySelector('.piece.anim'));
+    note("L'indice disparaît après le coup", D().querySelectorAll('.case.indice').length === 0);
+
+    // Pendule 1 minute
+    await charger({ reglages: { mode: 'ordi', niveau: 1, couleur: 'w', cadence: '1+0' }, retourne: false, coups: [] });
+    note('Pendules affichées à 1:00', D().getElementById('pendule-bas').textContent === '1:00' && !D().getElementById('pendule-haut').hidden, D().getElementById('pendule-bas').textContent);
+    await clic('e2'); await clic('e4');
+    for (let k = 0; k < 60 && coups().length < 2; k++) await attendre(100);
+    await attendre(1300);
+    note('Ma pendule tourne après la réponse', D().getElementById('pendule-bas').textContent !== '1:00', D().getElementById('pendule-bas').textContent);
+
+    // Temps écoulé
+    await charger({ reglages: { mode: 'deux', niveau: 2, couleur: 'w', cadence: '1+0' }, retourne: false, coups: [mv('e2','e4'), mv('e7','e5')], temps: { w: 1200, b: 60000 }, historiqueTemps: [{ w: 60000, b: 60000 }, { w: 1200, b: 60000 }] });
+    await attendre(2000);
+    note('Temps écoulé : les Noirs gagnent', D().getElementById('statut').textContent.includes('Temps écoulé'), D().getElementById('statut').textContent);
+    D().getElementById('btn-annuler').click(); await attendre(200);
+    note('Annuler après le temps écoulé relance la partie', !D().getElementById('statut').textContent.includes('Temps'), D().getElementById('statut').textContent);
   } catch (e) { note('Erreur JavaScript', false, e.message); }
   document.title = 'FINI';
   localStorage.clear();

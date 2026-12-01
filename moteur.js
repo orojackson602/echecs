@@ -345,19 +345,17 @@
     return alpha;
   }
 
-  // niveau : 1 (débutant), 2 (moyen), 3 (fort)
-  function meilleurCoup(p, niveau = 2) {
+  // Cherche et note tous les coups (du meilleur au moins bon), du point de vue du joueur au trait
+  function chercher(p, profMax, limite = 600000) {
     const coups = coupsLegaux(p);
-    if (!coups.length) return null;
-    const reglage = { 1: { prof: 1, hasard: 120 }, 2: { prof: 2, hasard: 25 }, 3: { prof: 4, hasard: 0 } }[niveau];
-    const ctx = { noeuds: 0, limite: 600000, stop: false };
-    let notes = coups.map((m) => ({ m, v: 0 }));
+    if (!coups.length) return [];
+    const ctx = { noeuds: 0, limite, stop: false };
+    let notes = trierCoups(coups.slice()).map((m) => ({ m, v: 0 }));
     // approfondissement progressif : on garde le dernier résultat complet
-    for (let prof = 1; prof <= reglage.prof; prof++) {
+    for (let prof = 1; prof <= profMax; prof++) {
       const essai = [];
       let alpha = -Infinity;
-      const ordre = prof === 1 ? trierCoups(coups.slice()) : notes.map((n) => n.m);
-      for (const m of ordre) {
+      for (const { m } of notes) {
         const v = -alphabeta(jouer(p, m), prof - 1, -MAT - 1, MAT + 1, 1, ctx);
         if (ctx.stop) break;
         essai.push({ m, v });
@@ -366,10 +364,37 @@
       if (ctx.stop) break;
       notes = essai.sort((a, b) => b.v - a.v);
     }
+    return notes;
+  }
+
+  // niveau : 1 (débutant), 2 (moyen), 3 (fort)
+  function meilleurCoup(p, niveau = 2) {
+    const reglage = { 1: { prof: 1, hasard: 120 }, 2: { prof: 2, hasard: 25 }, 3: { prof: 4, hasard: 0 } }[niveau];
+    const notes = chercher(p, reglage.prof);
+    if (!notes.length) return null;
     // un peu de hasard aux petits niveaux pour paraître humain
     const meilleur = notes[0].v;
     const candidats = notes.filter((n) => n.v >= meilleur - reglage.hasard);
     return candidats[Math.floor(Math.random() * candidats.length)].m;
+  }
+
+  // Analyse : meilleur coup + note du point de vue des BLANCS (en centièmes de pion)
+  // mat : nombre de coups avant le mat (positif = les Blancs matent), sinon null
+  function analyser(p, prof = 3) {
+    const e = etat(p);
+    if (e.fini) {
+      const v = e.resultat === 'mat' ? (e.gagnant === 'w' ? MAT : -MAT) : 0;
+      return { coup: null, score: v, mat: e.resultat === 'mat' ? 0 : null };
+    }
+    const notes = chercher(p, prof, 400000);
+    const v = notes[0].v;
+    const blanc = p.trait === 'w' ? v : -v;
+    let mat = null;
+    if (Math.abs(v) > MAT - 1000) {
+      const demi = MAT - Math.abs(v);
+      mat = Math.sign(blanc) * Math.ceil(demi / 2);
+    }
+    return { coup: notes[0].m, score: blanc, mat };
   }
 
   // ---------- Test « perft » (compte les positions, pour vérifier les règles) ----------
@@ -382,7 +407,7 @@
 
   const Moteur = {
     FEN_DEPART, depuisFEN, versFEN, coupsLegaux, jouer, san, etat, enEchec,
-    meilleurCoup, evaluer, perft, nomCase, indexCase, cleRepetition, adverse,
+    meilleurCoup, analyser, evaluer, perft, nomCase, indexCase, cleRepetition, adverse,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Moteur;

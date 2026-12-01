@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="neon">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Échecs</title>
-  <meta name="description" content="Un jeu d'échecs complet dans le navigateur : contre l'ordinateur (3 niveaux) ou à deux.">
+  <meta name="description" content="Un jeu d'échecs complet dans le navigateur : contre l'ordinateur (3 niveaux) ou à deux, avec pendule, thèmes et indices.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -14,14 +14,22 @@
       <div class="joueur joueur-haut">
         <span class="nom" id="nom-haut">Ordinateur</span>
         <span class="prises" id="prises-haut"></span>
+        <span class="pendule" id="pendule-haut" hidden>5:00</span>
       </div>
-      <div class="cadre">
-        <div id="plateau" class="plateau" role="grid" aria-label="Échiquier"></div>
-        <div id="promotion" class="promotion" hidden></div>
+      <div class="avec-barre">
+        <div class="barre" id="barre" title="Qui a l'avantage ?">
+          <div class="barre-blancs" id="barre-blancs"></div>
+          <span class="barre-texte" id="barre-texte">0.0</span>
+        </div>
+        <div class="cadre">
+          <div id="plateau" class="plateau" role="grid" aria-label="Échiquier"></div>
+          <div id="promotion" class="promotion" hidden></div>
+        </div>
       </div>
       <div class="joueur joueur-bas">
         <span class="nom" id="nom-bas">Toi</span>
         <span class="prises" id="prises-bas"></span>
+        <span class="pendule" id="pendule-bas" hidden>5:00</span>
       </div>
     </section>
 
@@ -33,12 +41,33 @@
         <button id="btn-nouvelle" class="principal">Nouvelle partie</button>
         <button id="btn-annuler" title="Annuler le dernier coup">↶ Annuler</button>
         <button id="btn-retourner" title="Retourner l'échiquier">⇅ Retourner</button>
+        <button id="btn-indice" class="large" title="L'ordinateur te propose un bon coup">💡 Indice</button>
       </div>
+      <p id="conseil" class="conseil" hidden></p>
 
       <h2>Coups joués</h2>
       <ol id="coups" class="coups"></ol>
+
+      <h2>Réglages</h2>
+      <div class="reglages">
+        <label class="ligne-reglage">Thème
+          <select id="choix-theme">
+            <option value="neon">Violet néon</option>
+            <option value="bois">Bois classique</option>
+            <option value="tournoi">Vert tournoi</option>
+            <option value="glace">Bleu glace</option>
+            <option value="rubis">Rouge et noir</option>
+            <option value="sable">Sable du désert</option>
+          </select>
+        </label>
+        <label class="ligne-reglage interrupteur">Sons <input type="checkbox" id="choix-son" checked></label>
+        <label class="ligne-reglage interrupteur">Animations <input type="checkbox" id="choix-anim" checked></label>
+        <label class="ligne-reglage interrupteur">Barre d'avantage <input type="checkbox" id="choix-barre" checked></label>
+      </div>
     </aside>
   </main>
+
+  <div id="confettis" class="confettis" aria-hidden="true"></div>
 
   <dialog id="dlg-nouvelle">
     <form method="dialog" class="formulaire">
@@ -62,6 +91,19 @@
         <label><input type="radio" name="couleur" value="w" checked> Blancs</label>
         <label><input type="radio" name="couleur" value="b"> Noirs</label>
         <label><input type="radio" name="couleur" value="hasard"> Au hasard</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pendule (temps par joueur)</legend>
+        <select name="cadence" class="plein">
+          <option value="0+0" selected>Sans limite de temps</option>
+          <option value="1+0">1 minute (bullet)</option>
+          <option value="3+2">3 minutes + 2 s par coup (blitz)</option>
+          <option value="5+0">5 minutes (blitz)</option>
+          <option value="10+0">10 minutes (rapide)</option>
+          <option value="15+10">15 minutes + 10 s par coup (rapide)</option>
+          <option value="30+0">30 minutes (classique)</option>
+        </select>
       </fieldset>
 
       <div class="actions">
