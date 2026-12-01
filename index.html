@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Échecs</title>
+  <meta name="description" content="Un jeu d'échecs complet dans le navigateur : contre l'ordinateur (3 niveaux) ou à deux.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="appli">
+    <section class="zone-plateau">
+      <div class="joueur joueur-haut">
+        <span class="nom" id="nom-haut">Ordinateur</span>
+        <span class="prises" id="prises-haut"></span>
+      </div>
+      <div class="cadre">
+        <div id="plateau" class="plateau" role="grid" aria-label="Échiquier"></div>
+        <div id="promotion" class="promotion" hidden></div>
+      </div>
+      <div class="joueur joueur-bas">
+        <span class="nom" id="nom-bas">Toi</span>
+        <span class="prises" id="prises-bas"></span>
+      </div>
+    </section>
+
+    <aside class="panneau">
+      <h1>Échecs</h1>
+      <p id="statut" class="statut" aria-live="polite">Aux Blancs de jouer</p>
+
+      <div class="boutons">
+        <button id="btn-nouvelle" class="principal">Nouvelle partie</button>
+        <button id="btn-annuler" title="Annuler le dernier coup">↶ Annuler</button>
+        <button id="btn-retourner" title="Retourner l'échiquier">⇅ Retourner</button>
+      </div>
+
+      <h2>Coups joués</h2>
+      <ol id="coups" class="coups"></ol>
+    </aside>
+  </main>
+
+  <dialog id="dlg-nouvelle">
+    <form method="dialog" class="formulaire">
+      <h2>Nouvelle partie</h2>
+
+      <fieldset>
+        <legend>Adversaire</legend>
+        <label><input type="radio" name="mode" value="ordi" checked> L'ordinateur</label>
+        <label><input type="radio" name="mode" value="deux"> Un ami (à deux sur ce PC)</label>
+      </fieldset>
+
+      <fieldset class="options-ordi">
+        <legend>Niveau</legend>
+        <label><input type="radio" name="niveau" value="1"> Débutant</label>
+        <label><input type="radio" name="niveau" value="2" checked> Moyen</label>
+        <label><input type="radio" name="niveau" value="3"> Fort</label>
+      </fieldset>
+
+      <fieldset class="options-ordi">
+        <legend>Tes pièces</legend>
+        <label><input type="radio" name="couleur" value="w" checked> Blancs</label>
+        <label><input type="radio" name="couleur" value="b"> Noirs</label>
+        <label><input type="radio" name="couleur" value="hasard"> Au hasard</label>
+      </fieldset>
+
+      <div class="actions">
+        <button value="annuler">Fermer</button>
+        <button value="ok" class="principal">Jouer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="moteur.js"></script>
+  <script src="jeu.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Robot testeur</title>
+<style>body{font:16px monospace;background:#111;color:#eee;display:flex;gap:16px;padding:10px}iframe{width:900px;height:760px;border:0}.ok{color:#6f6}.ko{color:#f66}</style>
+<div><h2>Robot testeur</h2><ol id="r"></ol></div>
+<iframe id="f"></iframe>
+<script>
+const f = document.getElementById('f'), r = document.getElementById('r');
+const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const note = (nom, bon, info = '') => { const li = document.createElement('li'); li.className = bon ? 'ok' : 'ko'; li.textContent = (bon ? 'OK  ' : 'ÉCHEC ') + nom + ' ' + info; r.appendChild(li); };
+const D = () => f.contentDocument;
+const caseEl = (nom) => D().querySelector(`[aria-label="${nom}"]`);
+const coups = () => [...D().querySelectorAll('#coups span')].map((s) => s.textContent);
+function pointeur(type, el, dx = 0) {
+  const b = el.getBoundingClientRect();
+  const x = b.left + b.width / 2 + dx, y = b.top + b.height / 2;
+  el.dispatchEvent(new f.contentWindow.PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true }));
+}
+async function clic(nom) { pointeur('pointerdown', caseEl(nom)); pointeur('pointerup', caseEl(nom)); await attendre(60); }
+async function glisser(de, vers) {
+  pointeur('pointerdown', caseEl(de)); pointeur('pointermove', caseEl(de), 10);
+  const a = caseEl(vers).getBoundingClientRect();
+  D().getElementById('plateau').dispatchEvent(new f.contentWindow.PointerEvent('pointermove', { bubbles: true, clientX: a.left + a.width / 2, clientY: a.top + a.height / 2, pointerId: 1 }));
+  D().getElementById('plateau').dispatchEvent(new f.contentWindow.PointerEvent('pointerup', { bubbles: true, clientX: a.left + a.width / 2, clientY: a.top + a.height / 2, pointerId: 1 }));
+  await attendre(60);
+}
+async function charger(sauvegarde) {
+  localStorage.clear();
+  if (sauvegarde) localStorage.setItem('echecs-partie-v1', JSON.stringify(sauvegarde));
+  f.src = '../index.html?' + Math.random();
+  await new Promise((ok) => (f.onload = ok));
+  await attendre(200);
+}
+const idx = (n) => (8 - Number(n[1])) * 8 + 'abcdefgh'.indexOf(n[0]);
+const mv = (a, b, promo = null) => ({ de: idx(a), vers: idx(b), promo });
+
+(async () => {
+  try {
+    await charger();
+    note('Page chargée, 32 pièces', D().querySelectorAll('.piece').length === 32);
+
+    await clic('e2');
+    note('Clic sur e2 : pièce sélectionnée', caseEl('e2').classList.contains('choisie'));
+    note('Cases possibles e3 et e4 marquées', !!caseEl('e3').querySelector('.cible') && !!caseEl('e4').querySelector('.cible'));
+    await clic('e4');
+    note('Coup e4 joué', coups()[0] === 'e4', JSON.stringify(coups()));
+    note('Statut « réfléchit »', D().getElementById('statut').textContent.includes('réfléchit'));
+    for (let k = 0; k < 60 && coups().length < 2; k++) await attendre(100);
+    note("L'ordinateur a répondu", coups().length === 2, coups()[1] || '');
+
+    await glisser('g1', 'f3');
+    note('Glisser le cavalier g1 → f3', coups()[2] === 'Cf3', coups()[2] || '');
+    for (let k = 0; k < 60 && coups().length < 4; k++) await attendre(100);
+    note("L'ordinateur a répondu encore", coups().length === 4);
+
+    await clic('a2'); await clic('a5');
+    note('Coup illégal a2 → a5 refusé', coups().length === 4);
+
+    D().getElementById('btn-annuler').click(); await attendre(500);
+    note('Annuler : retour à mon tour (2 coups enlevés)', coups().length === 2, JSON.stringify(coups()));
+
+    D().getElementById('btn-retourner').click(); await attendre(100);
+    note('Retourner : a1 en haut à droite', D().querySelector('#plateau .case').getAttribute('aria-label') === 'h1');
+
+    // Mat du berger, partie à deux
+    await charger({ reglages: { mode: 'deux', niveau: 2, couleur: 'w' }, retourne: false, coups: [mv('e2','e4'), mv('e7','e5'), mv('f1','c4'), mv('b8','c6'), mv('d1','h5'), mv('g8','f6')] });
+    await clic('h5'); await clic('f7');
+    note('Mat du berger : Dxf7#', coups()[6] === 'Dxf7#', coups()[6] || '');
+    note('Message « Échec et mat »', D().getElementById('statut').textContent.includes('Échec et mat'), D().getElementById('statut').textContent);
+    note('Roi noir en rouge', caseEl('e8').classList.contains('echec'));
+
+    // Roque
+    await charger({ reglages: { mode: 'deux', niveau: 2, couleur: 'w' }, retourne: false, coups: [mv('e2','e4'), mv('e7','e5'), mv('g1','f3'), mv('b8','c6'), mv('f1','c4'), mv('g8','f6')] });
+    await clic('e1'); await clic('g1');
+    note('Petit roque O-O', coups()[6] === 'O-O' && caseEl('f1').textContent.includes('♜'), coups()[6] || '');
+
+    // Prise en passant
+    await charger({ reglages: { mode: 'deux', niveau: 2, couleur: 'w' }, retourne: false, coups: [mv('e2','e4'), mv('a7','a6'), mv('e4','e5'), mv('d7','d5')] });
+    await clic('e5'); await clic('d6');
+    note('Prise en passant exd6', coups()[4] === 'exd6' && !caseEl('d5').querySelector('.piece'), coups()[4] || '');
+
+    // Promotion
+    await charger({ reglages: { mode: 'deux', niveau: 2, couleur: 'w' }, retourne: false, coups: [mv('h2','h4'), mv('g7','g5'), mv('h4','g5'), mv('h7','h6'), mv('g5','h6'), mv('g8','f6'), mv('h6','h7'), mv('f6','g8')] });
+    await clic('h7'); await clic('g8');
+    note('Fenêtre de promotion ouverte', !D().getElementById('promotion').hidden);
+    D().querySelectorAll('#promotion button')[3].click(); await attendre(100);
+    note('Promotion en cavalier', /^hxg?8?=C|^h8=C|^hxg8=C/.test(coups()[8] || '') || (coups()[8] || '').includes('=C'), coups()[8] || '');
+
+    // Sauvegarde
+    f.contentWindow.location.reload(); await new Promise((ok) => (f.onload = ok)); await attendre(200);
+    note('Partie retrouvée après rechargement', coups().length === 9);
+  } catch (e) { note('Erreur JavaScript', false, e.message); }
+  document.title = 'FINI';
+  localStorage.clear();
+})();
+</script>
